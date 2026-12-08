@@ -1,0 +1,267 @@
+"""مولّد تلقائياً — مكتبة dxfgeometry لـ APL.
+
+مكتبة dxfgeometry للغة APL.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية dxfgeometry، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+DXFGEOMETRY_FUNCS = {
+    "دكسفجيوميتري_استثناء_بوليجون_استثناء_بوليجون_استثناء": "dxfgeometry.exception.polygon_exception.PolygonException",
+    "دكسفجيوميتري_استثناء_بوليجون_استثناء_بوليجون_استثناء_جلب_بوينتس": "dxfgeometry.exception.polygon_exception.PolygonException.get_points",
+    "دكسفجيوميتري_استثناء_بوليجون_استثناء_بوليجون_انجل_استثناء": "dxfgeometry.exception.polygon_exception.PolygonAngleException",
+    "دكسفجيوميتري_استثناء_بوليجون_استثناء_بوليجون_تيني_اري_استثناء": "dxfgeometry.exception.polygon_exception.PolygonTinyAreaException",
+    "دكسفجيوميتري_استثناء_ريدير_استثناء_اقرأ_يليمينت_استثناء": "dxfgeometry.exception.reader_exception.ReadElementException",
+    "دكسفجيوميتري_استثناء_ريدير_استثناء_اقرأ_يليمينت_استثناء_جلب_بوينت_قائمة": "dxfgeometry.exception.reader_exception.ReadElementException.get_point_list",
+    "دكسفجيوميتري_استثناء_ريدير_استثناء_اقرأ_يليمينت_استثناء_جلب_ريسون": "dxfgeometry.exception.reader_exception.ReadElementException.get_reason",
+    "دكسفجيوميتري_استثناء_ريدير_استثناء_هاندل_استثناء": "dxfgeometry.exception.reader_exception.handle_exception",
+    "دكسفجيوميتري_استثناء_سطر_استثناء_سطر_طول_استثناء": "dxfgeometry.exception.line_exception.LineLengthException",
+    "دكسفجيوميتري_استثناء_سطر_استثناء_سطر_طول_استثناء_ألحق_تراك_باك": "dxfgeometry.exception.line_exception.LineLengthException.append_track_back",
+    "دكسفجيوميتري_استثناء_سطر_استثناء_سطر_طول_استثناء_جلب_بوينت_قائمة": "dxfgeometry.exception.line_exception.LineLengthException.get_point_list",
+    "دكسفجيوميتري_بارسير_اقرأ_دكسف_إلى_جيوميتري": "dxfgeometry.parser.read_dxf_to_geometry",
+    "دكسفجيوميتري_بارسير_بارس_بوليلين": "dxfgeometry.parser.parse_polyline",
+    "دكسفجيوميتري_بارسير_بارس_لير": "dxfgeometry.parser.parse_layer",
+    "دكسفجيوميتري_بارسير_جلب_سطر_انجل": "dxfgeometry.parser.get_line_angle",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_أساس_كلاس_جسونابل": "dxfgeometry.json_geometry.json_base_class.Jsonable",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_أساس_كلاس_جسونابل_إلى_جسون": "dxfgeometry.json_geometry.json_base_class.Jsonable.to_json",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_أساس_كلاس_جسونابل_ساف_إلى_ملف": "dxfgeometry.json_geometry.json_base_class.Jsonable.save_to_file",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_ارك_جسون_ارك": "dxfgeometry.json_geometry.json_arc.JsonArc",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_ارك_جسون_ارك_إلى_ارك": "dxfgeometry.json_geometry.json_arc.json_arc_to_arc",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_بوليجون_جسون_بوليجون": "dxfgeometry.json_geometry.json_polygon.JsonPolygon",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_بوليجون_جسون_بوليجون_إلى_بوليجون": "dxfgeometry.json_geometry.json_polygon.json_polygon_to_polygon",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_بوليلين_جسون_بوليلين": "dxfgeometry.json_geometry.json_polyline.JsonPolyline",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_بوليلين_جسون_بوليلين_إلى_بوليلين": "dxfgeometry.json_geometry.json_polyline.json_polyline_to_polyline",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_بوينت_جسون_بوينت": "dxfgeometry.json_geometry.json_point.JsonPoint",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_بوينت_جسون_بوينت_إلى_بوينت": "dxfgeometry.json_geometry.json_point.json_point_to_point",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_سطر_جسون_سطر": "dxfgeometry.json_geometry.json_line.JsonLine",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_سطر_جسون_سطر_إلى_سطر": "dxfgeometry.json_geometry.json_line.json_line_to_line",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_سيركل_جسون_سيركل": "dxfgeometry.json_geometry.json_circle.JsonCircle",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_سيركل_جسون_سيركل_إلى_سيركل": "dxfgeometry.json_geometry.json_circle.json_circle_to_circle",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_كاد_لير_جسون_CAD_لير": "dxfgeometry.json_geometry.json_cad_layer.JsonCADLayer",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_كاد_لير_جسون_كاد_لير_إلى_وبجيكت": "dxfgeometry.json_geometry.json_cad_layer.json_cad_layer_to_object",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_كاد_نتيجة_جسون_CAD_اقرأ_نتيجة": "dxfgeometry.json_geometry.json_cad_result.JsonCADReadResult",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_كاد_نتيجة_جسون_كاد_اقرأ_نتيجة_إلى_وبجيكت": "dxfgeometry.json_geometry.json_cad_result.json_cad_read_result_to_object",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_كاد_يليمينت_جسون_CAD_يليمينت": "dxfgeometry.json_geometry.json_cad_element.JsonCADElement",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_نص_جسون_نص": "dxfgeometry.json_geometry.json_text.JsonText",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_نص_جسون_نص_إلى_نص": "dxfgeometry.json_geometry.json_text.json_text_to_text",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_هاتش_جسون_هاتش": "dxfgeometry.json_geometry.json_hatch.JsonHatch",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_هاتش_جسون_هاتش_إلى_هاتش": "dxfgeometry.json_geometry.json_hatch.json_hatch_to_hatch",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_ورثو_بوليجون_جسون_ورثو_بوليجون": "dxfgeometry.json_geometry.json_ortho_polygon.JsonOrthoPolygon",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_ورثو_بوليجون_جسون_ورثو_بوليجون_إلى_ورثو_بوليجون": "dxfgeometry.json_geometry.json_ortho_polygon.json_ortho_polygon_to_ortho_polygon",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_ورثو_هاتش_جسون_ورثو_هاتش": "dxfgeometry.json_geometry.json_ortho_hatch.JsonOrthoHatch",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_ورثو_هاتش_جسون_ورثو_هاتش_إلى_ورثو_هاتش": "dxfgeometry.json_geometry.json_ortho_hatch.json_ortho_hatch_to_ortho_hatch",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_يليبس_جسون_يليبس": "dxfgeometry.json_geometry.json_ellipse.JsonEllipse",
+    "دكسفجيوميتري_جسون_جيوميتري_جسون_يليبس_جسون_يليبس_إلى_يليبس": "dxfgeometry.json_geometry.json_ellipse.json_ellipse_to_ellipse",
+    "دكسفجيوميتري_جيوميتري_ارك_ارك": "dxfgeometry.geometry.arc.Arc",
+    "دكسفجيوميتري_جيوميتري_ارك_ارك_جلب_بدء_انجل": "dxfgeometry.geometry.arc.Arc.get_start_angle",
+    "دكسفجيوميتري_جيوميتري_ارك_ارك_جلب_بوينت_بريسيسيون": "dxfgeometry.geometry.arc.Arc.get_point_precision",
+    "دكسفجيوميتري_جيوميتري_ارك_ارك_جلب_راديوس": "dxfgeometry.geometry.arc.Arc.get_radius",
+    "دكسفجيوميتري_جيوميتري_ارك_ارك_جلب_كس": "dxfgeometry.geometry.arc.Arc.get_x",
+    "دكسفجيوميتري_جيوميتري_ارك_ارك_جلب_نهاية_انجل": "dxfgeometry.geometry.arc.Arc.get_end_angle",
+    "دكسفجيوميتري_جيوميتري_ارك_ارك_جلب_ي": "dxfgeometry.geometry.arc.Arc.get_y",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل": "dxfgeometry.geometry.angle.Angle",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل_جلب_أدنى_انجل_فرق": "dxfgeometry.geometry.angle.Angle.get_min_angle_difference",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل_جلب_انجل": "dxfgeometry.geometry.angle.Angle.get_angle",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل_جلب_انجل_بريسيسيون": "dxfgeometry.geometry.angle.Angle.get_angle_precision",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل_جلب_انجل_ين_راديوس": "dxfgeometry.geometry.angle.Angle.get_angle_in_radius",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل_جلب_انوثير_بوينت": "dxfgeometry.geometry.angle.Angle.get_another_point",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل_جلب_بوينت_عند_ديست": "dxfgeometry.geometry.angle.Angle.get_point_at_dist",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل_جلب_سترونج_ورثوجوناليتي": "dxfgeometry.geometry.angle.Angle.get_strong_orthogonality",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل_جلب_مفتاح_كورد_طول_كورد_من_بوينت": "dxfgeometry.geometry.angle.Angle.get_key_coord_len_coord_of_point",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل_جلب_ميد_بوينت": "dxfgeometry.geometry.angle.Angle.get_mid_point",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل_جلب_ميرورينج_انجل": "dxfgeometry.geometry.angle.Angle.get_mirroring_angle",
+    "دكسفجيوميتري_جيوميتري_انجل_انجل_جلب_ورثو_انجل": "dxfgeometry.geometry.angle.Angle.get_ortho_angle",
+    "دكسفجيوميتري_جيوميتري_انجل_تشيك_ابروكسيمات_انجل": "dxfgeometry.geometry.angle.check_approximate_angle",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون": "dxfgeometry.geometry.polygon.Polygon",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_بريبروسيسينج_بوينت_قائمة": "dxfgeometry.geometry.polygon.Polygon.preprocessing_point_list",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_أدنى_كس": "dxfgeometry.geometry.polygon.Polygon.get_min_x",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_أدنى_ي": "dxfgeometry.geometry.polygon.Polygon.get_min_y",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_أقصى_كس": "dxfgeometry.geometry.polygon.Polygon.get_max_x",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_أقصى_ي": "dxfgeometry.geometry.polygon.Polygon.get_max_y",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_انجل_قائمة": "dxfgeometry.geometry.polygon.Polygon.get_angle_list",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_اوتلين_قاموس": "dxfgeometry.geometry.polygon.Polygon.get_outline_dict",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_اوتلينيس": "dxfgeometry.geometry.polygon.Polygon.get_outlines",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_بوينت_بريسيسيون": "dxfgeometry.geometry.polygon.Polygon.get_point_precision",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_بوينت_قائمة": "dxfgeometry.geometry.polygon.Polygon.get_point_list",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_سينترويد": "dxfgeometry.geometry.polygon.Polygon.get_centroid",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_كس_اند_ي_قائمة": "dxfgeometry.geometry.polygon.Polygon.get_x_and_y_list",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_كس_قائمة": "dxfgeometry.geometry.polygon.Polygon.get_x_list",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_كورد_قائمة_سطّح": "dxfgeometry.geometry.polygon.Polygon.get_coord_list_flatten",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_ميد_بوينت_قائمة": "dxfgeometry.geometry.polygon.Polygon.get_mid_point_list",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_ميد_بوينت_قائمة_سطّح": "dxfgeometry.geometry.polygon.Polygon.get_mid_point_list_flatten",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_ويدث_اند_طول": "dxfgeometry.geometry.polygon.Polygon.get_width_and_length",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_ي_قائمة": "dxfgeometry.geometry.polygon.Polygon.get_y_list",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_جلب_يكسترا_معلومات": "dxfgeometry.geometry.polygon.Polygon.get_extra_info",
+    "دكسفجيوميتري_جيوميتري_بوليجون_بوليجون_هل_ريكت": "dxfgeometry.geometry.polygon.Polygon.is_rect",
+    "دكسفجيوميتري_جيوميتري_بوليلين_بريبروسيسينج_بوينت_قائمة": "dxfgeometry.geometry.polyline.preprocessing_point_list",
+    "دكسفجيوميتري_جيوميتري_بوليلين_بوليلين": "dxfgeometry.geometry.polyline.Polyline",
+    "دكسفجيوميتري_جيوميتري_بوليلين_بوليلين_جلب_بوينت_بريسيسيون": "dxfgeometry.geometry.polyline.Polyline.get_point_precision",
+    "دكسفجيوميتري_جيوميتري_بوليلين_بوليلين_جلب_بوينت_قائمة": "dxfgeometry.geometry.polyline.Polyline.get_point_list",
+    "دكسفجيوميتري_جيوميتري_بوليلين_بوليلين_جلب_سطر_قائمة": "dxfgeometry.geometry.polyline.Polyline.get_line_list",
+    "دكسفجيوميتري_جيوميتري_بوليلين_بوليلين_جلب_كس_ي_قائمة": "dxfgeometry.geometry.polyline.Polyline.get_x_y_list",
+    "دكسفجيوميتري_جيوميتري_بوليلين_بوليلين_جلب_كورد_قائمة_سطّح": "dxfgeometry.geometry.polyline.Polyline.get_coord_list_flatten",
+    "دكسفجيوميتري_جيوميتري_بوليلين_بوليلين_جلب_يكسترا_معلومات": "dxfgeometry.geometry.polyline.Polyline.get_extra_info",
+    "دكسفجيوميتري_جيوميتري_بوينت_بوينت": "dxfgeometry.geometry.point.Point",
+    "دكسفجيوميتري_جيوميتري_بوينت_بوينت_جلب_بوينت": "dxfgeometry.geometry.point.Point.get_point",
+    "دكسفجيوميتري_جيوميتري_بوينت_بوينت_جلب_بوينت_بريسيسيون": "dxfgeometry.geometry.point.Point.get_point_precision",
+    "دكسفجيوميتري_جيوميتري_بوينت_بوينت_جلب_كس": "dxfgeometry.geometry.point.Point.get_x",
+    "دكسفجيوميتري_جيوميتري_بوينت_بوينت_جلب_كس_ي": "dxfgeometry.geometry.point.Point.get_x_y",
+    "دكسفجيوميتري_جيوميتري_بوينت_بوينت_جلب_ي": "dxfgeometry.geometry.point.Point.get_y",
+    "دكسفجيوميتري_جيوميتري_بوينت_بوينت_ضبط_كس": "dxfgeometry.geometry.point.Point.set_x",
+    "دكسفجيوميتري_جيوميتري_بوينت_بوينت_ضبط_ي": "dxfgeometry.geometry.point.Point.set_y",
+    "دكسفجيوميتري_جيوميتري_بوينت_بوينت_يكوال": "dxfgeometry.geometry.point.Point.equal",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر": "dxfgeometry.geometry.line.Line",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_انجل": "dxfgeometry.geometry.line.Line.get_angle",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_انوثير_بوينت": "dxfgeometry.geometry.line.Line.get_another_point",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_بدء_بوينت": "dxfgeometry.geometry.line.Line.get_start_point",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_بوينت_بريسيسيون": "dxfgeometry.geometry.line.Line.get_point_precision",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_طول": "dxfgeometry.geometry.line.Line.get_length",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_طول_كورد": "dxfgeometry.geometry.line.Line.get_length_coord",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_ك": "dxfgeometry.geometry.line.Line.get_k",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_كس_اند_ي_قائمة": "dxfgeometry.geometry.line.Line.get_x_and_y_list",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_مابينج_طول_كورد": "dxfgeometry.geometry.line.Line.get_mapping_length_coord",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_مفتاح_كورد": "dxfgeometry.geometry.line.Line.get_key_coord",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_ميد_بوينت": "dxfgeometry.geometry.line.Line.get_mid_point",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_ميد_طول_كورد": "dxfgeometry.geometry.line.Line.get_mid_length_coord",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_نهاية_طول_كورد": "dxfgeometry.geometry.line.Line.get_end_length_coord",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_وري_بوينتس": "dxfgeometry.geometry.line.Line.get_ori_points",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_جلب_يكسترا_معلومات": "dxfgeometry.geometry.line.Line.get_extra_info",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_شورتين_عند_بدء": "dxfgeometry.geometry.line.Line.shorten_at_start",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_شورتين_عند_بوث_نهاية": "dxfgeometry.geometry.line.Line.shorten_at_both_end",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_شورتين_عند_نهاية": "dxfgeometry.geometry.line.Line.shorten_at_end",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_ضبط_طول": "dxfgeometry.geometry.line.Line.set_length",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_يكسباند_عند_بدء": "dxfgeometry.geometry.line.Line.expand_at_start",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_يكسباند_عند_نهاية": "dxfgeometry.geometry.line.Line.expand_at_end",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_يكسبيند_عند_بوث_نهاية": "dxfgeometry.geometry.line.Line.expend_at_both_end",
+    "دكسفجيوميتري_جيوميتري_سطر_سطر_يكوال": "dxfgeometry.geometry.line.Line.equal",
+    "دكسفجيوميتري_جيوميتري_سيركل_سيركل": "dxfgeometry.geometry.circle.Circle",
+    "دكسفجيوميتري_جيوميتري_سيركل_سيركل_جلب_بوينت_بريسيسيون": "dxfgeometry.geometry.circle.Circle.get_point_precision",
+    "دكسفجيوميتري_جيوميتري_سيركل_سيركل_جلب_راديوس": "dxfgeometry.geometry.circle.Circle.get_radius",
+    "دكسفجيوميتري_جيوميتري_سيركل_سيركل_جلب_كس": "dxfgeometry.geometry.circle.Circle.get_x",
+    "دكسفجيوميتري_جيوميتري_سيركل_سيركل_جلب_ي": "dxfgeometry.geometry.circle.Circle.get_y",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير": "dxfgeometry.geometry.cad_layer.CADLayer",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_أضف_ارك": "dxfgeometry.geometry.cad_layer.CADLayer.add_arc",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_أضف_بوليجون": "dxfgeometry.geometry.cad_layer.CADLayer.add_polygon",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_أضف_بوليلين": "dxfgeometry.geometry.cad_layer.CADLayer.add_polyline",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_أضف_بوينت": "dxfgeometry.geometry.cad_layer.CADLayer.add_point",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_أضف_سطر": "dxfgeometry.geometry.cad_layer.CADLayer.add_line",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_أضف_سيركل": "dxfgeometry.geometry.cad_layer.CADLayer.add_circle",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_أضف_نص": "dxfgeometry.geometry.cad_layer.CADLayer.add_text",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_أضف_هاتش": "dxfgeometry.geometry.cad_layer.CADLayer.add_hatch",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_أضف_ورثو_بوليجون": "dxfgeometry.geometry.cad_layer.CADLayer.add_ortho_polygon",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_أضف_ورثو_هاتش": "dxfgeometry.geometry.cad_layer.CADLayer.add_ortho_hatch",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_أضف_يليبس": "dxfgeometry.geometry.cad_layer.CADLayer.add_ellipse",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_ارك_قائمة": "dxfgeometry.geometry.cad_layer.CADLayer.get_arc_list",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_بوليجون_قائمة": "dxfgeometry.geometry.cad_layer.CADLayer.get_polygon_list",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_بوليلين_قائمة": "dxfgeometry.geometry.cad_layer.CADLayer.get_polyline_list",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_بوينت_قائمة": "dxfgeometry.geometry.cad_layer.CADLayer.get_point_list",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_سطر_قائمة": "dxfgeometry.geometry.cad_layer.CADLayer.get_line_list",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_سيركل_قائمة": "dxfgeometry.geometry.cad_layer.CADLayer.get_circle_list",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_كس_مدى": "dxfgeometry.geometry.cad_layer.CADLayer.get_x_range",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_كولور": "dxfgeometry.geometry.cad_layer.CADLayer.get_color",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_لير_اسم": "dxfgeometry.geometry.cad_layer.CADLayer.get_layer_name",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_نص_قائمة": "dxfgeometry.geometry.cad_layer.CADLayer.get_text_list",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_هاتش_قائمة": "dxfgeometry.geometry.cad_layer.CADLayer.get_hatch_list",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_ورثو_بوليجون_قائمة": "dxfgeometry.geometry.cad_layer.CADLayer.get_ortho_polygon_list",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_ورثو_هاتش_قائمة": "dxfgeometry.geometry.cad_layer.CADLayer.get_ortho_hatch_list",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_ي_مدى": "dxfgeometry.geometry.cad_layer.CADLayer.get_y_range",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_جلب_يليبس_قائمة": "dxfgeometry.geometry.cad_layer.CADLayer.get_ellipse_list",
+    "دكسفجيوميتري_جيوميتري_كاد_لير_CAD_لير_مدّد_لير_باونداري": "dxfgeometry.geometry.cad_layer.CADLayer.extend_layer_boundary",
+    "دكسفجيوميتري_جيوميتري_كاد_نتيجة_CAD_اقرأ_نتيجة": "dxfgeometry.geometry.cad_result.CADReadResult",
+    "دكسفجيوميتري_جيوميتري_كاد_نتيجة_CAD_اقرأ_نتيجة_جلب_كس_مدى": "dxfgeometry.geometry.cad_result.CADReadResult.get_x_range",
+    "دكسفجيوميتري_جيوميتري_كاد_نتيجة_CAD_اقرأ_نتيجة_جلب_ليرس": "dxfgeometry.geometry.cad_result.CADReadResult.get_layers",
+    "دكسفجيوميتري_جيوميتري_كاد_نتيجة_CAD_اقرأ_نتيجة_جلب_ملف_اسم": "dxfgeometry.geometry.cad_result.CADReadResult.get_file_name",
+    "دكسفجيوميتري_جيوميتري_كاد_نتيجة_CAD_اقرأ_نتيجة_جلب_ي_مدى": "dxfgeometry.geometry.cad_result.CADReadResult.get_y_range",
+    "دكسفجيوميتري_جيوميتري_كاد_نتيجة_CAD_اقرأ_نتيجة_جلب_يكسيستينج_انجليس": "dxfgeometry.geometry.cad_result.CADReadResult.get_existing_angles",
+    "دكسفجيوميتري_جيوميتري_كاد_نتيجة_CAD_اقرأ_نتيجة_ميرج_ويث_وثير_نتيجة": "dxfgeometry.geometry.cad_result.CADReadResult.merge_with_other_result",
+    "دكسفجيوميتري_جيوميتري_كاد_يليمينت_CAD_يليمينت": "dxfgeometry.geometry.cad_element.CADElement",
+    "دكسفجيوميتري_جيوميتري_كاد_يليمينت_CAD_يليمينت_جلب_لير_اسم": "dxfgeometry.geometry.cad_element.CADElement.get_layer_name",
+    "دكسفجيوميتري_جيوميتري_كاد_يليمينت_CAD_يليمينت_ضبط_لير_اسم": "dxfgeometry.geometry.cad_element.CADElement.set_layer_name",
+    "دكسفجيوميتري_جيوميتري_نص_نص": "dxfgeometry.geometry.text.Text",
+    "دكسفجيوميتري_جيوميتري_نص_نص_أضف_انتشور_بوينت": "dxfgeometry.geometry.text.Text.add_anchor_point",
+    "دكسفجيوميتري_جيوميتري_نص_نص_جلب_انتشور_بوينت_قائمة": "dxfgeometry.geometry.text.Text.get_anchor_point_list",
+    "دكسفجيوميتري_جيوميتري_نص_نص_جلب_انجل": "dxfgeometry.geometry.text.Text.get_angle",
+    "دكسفجيوميتري_جيوميتري_نص_نص_جلب_كونتينت": "dxfgeometry.geometry.text.Text.get_content",
+    "دكسفجيوميتري_جيوميتري_نص_نص_جلب_هيغت": "dxfgeometry.geometry.text.Text.get_height",
+    "دكسفجيوميتري_جيوميتري_نص_نص_جلب_ويدث": "dxfgeometry.geometry.text.Text.get_width",
+    "دكسفجيوميتري_جيوميتري_نص_نص_حدّث_كونتينت": "dxfgeometry.geometry.text.Text.update_content",
+    "دكسفجيوميتري_جيوميتري_هاتش_هاتش": "dxfgeometry.geometry.hatch.Hatch",
+    "دكسفجيوميتري_جيوميتري_هاتش_هاتش_جلب_هاتش_باتيرن_اسم": "dxfgeometry.geometry.hatch.Hatch.get_hatch_pattern_name",
+    "دكسفجيوميتري_جيوميتري_ورثو_بوليجون_ورثو_بوليجون": "dxfgeometry.geometry.ortho_polygon.OrthoPolygon",
+    "دكسفجيوميتري_جيوميتري_ورثو_بوليجون_ورثو_بوليجون_جلب_انجل": "dxfgeometry.geometry.ortho_polygon.OrthoPolygon.get_angle",
+    "دكسفجيوميتري_جيوميتري_ورثو_بوليجون_ورثو_بوليجون_جلب_بوليجون_انجل": "dxfgeometry.geometry.ortho_polygon.OrthoPolygon.get_polygon_angle",
+    "دكسفجيوميتري_جيوميتري_ورثو_بوليجون_ورثو_بوليجون_جلب_طول_كورد_اند_ويدث": "dxfgeometry.geometry.ortho_polygon.OrthoPolygon.get_length_coord_and_width",
+    "دكسفجيوميتري_جيوميتري_ورثو_بوليجون_ورثو_بوليجون_جلب_طول_ميد_سطر": "dxfgeometry.geometry.ortho_polygon.OrthoPolygon.get_length_mid_line",
+    "دكسفجيوميتري_جيوميتري_ورثو_بوليجون_ورثو_بوليجون_جلب_ويدث": "dxfgeometry.geometry.ortho_polygon.OrthoPolygon.get_width",
+    "دكسفجيوميتري_جيوميتري_ورثو_بوليجون_ورثو_بوليجون_جلب_ويدث_اند_طول": "dxfgeometry.geometry.ortho_polygon.OrthoPolygon.get_width_and_length",
+    "دكسفجيوميتري_جيوميتري_ورثو_بوليجون_ورثو_بوليجون_جلب_ويدث_ميد_سطر": "dxfgeometry.geometry.ortho_polygon.OrthoPolygon.get_width_mid_line",
+    "دكسفجيوميتري_جيوميتري_ورثو_بوليجون_ورثو_بوليجون_حدّث_بوينت_قائمة": "dxfgeometry.geometry.ortho_polygon.OrthoPolygon.update_point_list",
+    "دكسفجيوميتري_جيوميتري_ورثو_بوليجون_ورثو_بوليجون_حدّث_بوينت_قائمة_راوند": "dxfgeometry.geometry.ortho_polygon.OrthoPolygon.update_point_list_round",
+    "دكسفجيوميتري_جيوميتري_ورثو_بوليجون_ورثو_بوليجون_هل_ريكت": "dxfgeometry.geometry.ortho_polygon.OrthoPolygon.is_rect",
+    "دكسفجيوميتري_جيوميتري_ورثو_هاتش_ورثو_هاتش": "dxfgeometry.geometry.ortho_hatch.OrthoHatch",
+    "دكسفجيوميتري_جيوميتري_ورثو_هاتش_ورثو_هاتش_جلب_هاتش_باتيرن_اسم": "dxfgeometry.geometry.ortho_hatch.OrthoHatch.get_hatch_pattern_name",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس": "dxfgeometry.geometry.ellipse.Ellipse",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_بدء_بارام": "dxfgeometry.geometry.ellipse.Ellipse.get_start_param",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_بدء_بوينت": "dxfgeometry.geometry.ellipse.Ellipse.get_start_point",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_بوينت_بريسيسيون": "dxfgeometry.geometry.ellipse.Ellipse.get_point_precision",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_راتيو": "dxfgeometry.geometry.ellipse.Ellipse.get_ratio",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_راديوس": "dxfgeometry.geometry.ellipse.Ellipse.get_radius",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_كس": "dxfgeometry.geometry.ellipse.Ellipse.get_x",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_كسفاكت": "dxfgeometry.geometry.ellipse.Ellipse.get_xfact",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_ماجور_اكسيس": "dxfgeometry.geometry.ellipse.Ellipse.get_major_axis",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_نهاية_بارام": "dxfgeometry.geometry.ellipse.Ellipse.get_end_param",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_نهاية_بوينت": "dxfgeometry.geometry.ellipse.Ellipse.get_end_point",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_ي": "dxfgeometry.geometry.ellipse.Ellipse.get_y",
+    "دكسفجيوميتري_جيوميتري_يليبس_يليبس_جلب_يفاكت": "dxfgeometry.geometry.ellipse.Ellipse.get_yfact",
+    "دكسفجيوميتري_وتيل_تولس_جلب_انجل": "dxfgeometry.util.tools.get_angle",
+    "دكسفجيوميتري_وتيل_تولس_جلب_ريكت_ميد_بوينت": "dxfgeometry.util.tools.get_rect_mid_point",
+    "دكسفجيوميتري_وتيل_تولس_ساف_جسون_ملف": "dxfgeometry.util.tools.save_json_file",
+    "دكسفجيوميتري_وتيل_تولس_سيمبليفي_بوليجون_فيرتيسيس": "dxfgeometry.util.tools.simplify_polygon_vertices",
+    "دكسفجيوميتري_وتيل_تولس_كالكولات_ديستانك": "dxfgeometry.util.tools.calculate_distance",
+    "دكسفجيوميتري_وتيل_تولس_كالكولات_ميد_بوينت": "dxfgeometry.util.tools.calculate_mid_point",
+    "دكسفجيوميتري_وتيل_تولس_هل_كولينير": "dxfgeometry.util.tools.is_collinear",
+    "دكسفجيوميتري_وتيل_كولور_جلب_لير_كولور": "dxfgeometry.util.color.get_layer_color",
+}
+
+DXFGEOMETRY_CONSTS = {
+}
+
+IMPORT_MODULES = ['dxfgeometry', 'dxfgeometry.exception.line_exception', 'dxfgeometry.exception.polygon_exception', 'dxfgeometry.exception.reader_exception', 'dxfgeometry.geometry.angle', 'dxfgeometry.geometry.arc', 'dxfgeometry.geometry.cad_element', 'dxfgeometry.geometry.cad_layer', 'dxfgeometry.geometry.cad_result', 'dxfgeometry.geometry.circle', 'dxfgeometry.geometry.ellipse', 'dxfgeometry.geometry.hatch', 'dxfgeometry.geometry.line', 'dxfgeometry.geometry.ortho_hatch', 'dxfgeometry.geometry.ortho_polygon', 'dxfgeometry.geometry.point', 'dxfgeometry.geometry.polygon', 'dxfgeometry.geometry.polyline', 'dxfgeometry.geometry.text', 'dxfgeometry.json_geometry.json_arc', 'dxfgeometry.json_geometry.json_base_class', 'dxfgeometry.json_geometry.json_cad_element', 'dxfgeometry.json_geometry.json_cad_layer', 'dxfgeometry.json_geometry.json_cad_result', 'dxfgeometry.json_geometry.json_circle', 'dxfgeometry.json_geometry.json_ellipse', 'dxfgeometry.json_geometry.json_hatch', 'dxfgeometry.json_geometry.json_line', 'dxfgeometry.json_geometry.json_ortho_hatch', 'dxfgeometry.json_geometry.json_ortho_polygon', 'dxfgeometry.json_geometry.json_point', 'dxfgeometry.json_geometry.json_polygon', 'dxfgeometry.json_geometry.json_polyline', 'dxfgeometry.json_geometry.json_text', 'dxfgeometry.parser', 'dxfgeometry.util.color', 'dxfgeometry.util.tools']
+IMPORT_CHECK = r"(?<![\w.])(?:dxfgeometry)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+DXFGEOMETRY_HELP = [
+    "# dxfgeometry - مكتبة dxfgeometry للغة APL",
+]
+
+_DXFGEOMETRY_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _dxfgeometry_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in DXFGEOMETRY_CONSTS:
+        return DXFGEOMETRY_CONSTS[word]
+    if word in DXFGEOMETRY_FUNCS:
+        return DXFGEOMETRY_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def DXFGEOMETRY_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _DXFGEOMETRY_TOKEN.sub(_dxfgeometry_replace, text)

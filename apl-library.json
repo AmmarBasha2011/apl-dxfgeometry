@@ -1,0 +1,20 @@
+{
+  "name": "dxfgeometry",
+  "package": "dxfgeometry",
+  "version": "1.0.0",
+  "title": "مكتبة dxfgeometry — مكتبة dxfgeometry للغة APL للغة APL",
+  "description": "مكتبة dxfgeometry للغة APL. كلمات عربية للغة APL تلف حزمة dxfgeometry.",
+  "entry": "dxfgeometry_funcs.py",
+  "license": "PSF-2.0",
+  "python": ">=3.9",
+  "requires": [
+    "dxfgeometry"
+  ],
+  "libraries": [],
+  "keywords": [
+    "apl",
+    "arabic",
+    "dxfgeometry"
+  ],
+  "homepage": "https://github.com/AmmarBasha2011/apl-dxfgeometry"
+}
